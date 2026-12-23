@@ -73,6 +73,13 @@ for (const [width, height] of [
       "location",
     );
     await expect(page.locator("#contact a[href^='mailto:']")).toHaveCount(1);
+    const footer = page.locator("#contact .social");
+    const phone = footer.getByRole("link", { name: "Phone", exact: true });
+    await expect(phone).toHaveAttribute("href", "tel:+918920077615");
+    await footer.getByRole("link", { name: "WhatsApp" }).focus();
+    await page.keyboard.press("Tab");
+    await expect(phone).toBeFocused();
+    await page.screenshot({ path: info.outputPath("contact.png") });
     await expect(page.locator(".email")).toHaveAttribute(
       "href",
       "mailto:bhagirathhalder59@gmail.com",

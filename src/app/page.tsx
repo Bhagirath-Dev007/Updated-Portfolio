@@ -20,7 +20,9 @@ function Socials({ showEmail = false }: { showEmail?: boolean }) {
       {[
         ["LinkedIn", site.linkedin],
         ["WhatsApp", site.whatsapp],
-        ...(showEmail ? [["Email", "mailto:" + site.email]] : []),
+        showEmail
+          ? ["Email", "mailto:" + site.email]
+          : ["Phone", "tel:" + site.phone],
       ].map(([name, url]) => (
         <a key={name} href={url}>
           {name}

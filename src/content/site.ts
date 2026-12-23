@@ -5,7 +5,8 @@ export const site = {
     "Explore Bhagirath Halder’s WordPress and Wix Studio projects at Nightowl Tech Solutions, from industrial product catalogues to local service websites.",
   url: new URL("/", process.env.SITE_URL || "https://bhagirathhalder.co.uk"),
   email: "bhagirathhalder59@gmail.com",
-  linkedin: "https://www.linkedin.com/in/bhagirathhalder-5b05b3233/",
+  phone: "+918920077615",
+  linkedin: "https://in.linkedin.com/in/bhagirath-halder-5b05b3233",
   whatsapp: "https://wa.me/918920077615",
 };
 export const skills = [
