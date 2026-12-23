@@ -7,16 +7,13 @@ import {
   Plus,
   ChevronRight,
   Mouse,
-  Globe,
-  ShoppingBag,
-  Settings,
 } from "lucide-react";
-import { site, projects, services, experience } from "@/content/site";
+import { site, services, experience, skills } from "@/content/site";
 import Navigation from "@/components/navigation";
 import Scene from "@/components/scene";
 import Interactions from "@/components/interactions";
 
-const icons = [Globe, ShoppingBag, Settings];
+import Projects from "@/components/projects";
 function Socials({ showEmail = false }: { showEmail?: boolean }) {
   return (
     <div className="social">
@@ -42,12 +39,27 @@ export default function Home() {
         dangerouslySetInnerHTML={{
           __html: JSON.stringify({
             "@context": "https://schema.org",
-            "@type": "Person",
-            name: "Bhagirath Halder",
-            jobTitle: "Frontend Developer",
+            "@type": "ProfilePage",
+            name: site.title,
+            description: site.description,
+            inLanguage: "en-GB",
             url: site.url,
-            image: new URL("/profile.webp", site.url),
-            sameAs: [site.linkedin],
+            mainEntity: {
+              "@type": "Person",
+              "@id": new URL("#person", site.url),
+              name: site.name,
+              jobTitle: "Frontend Developer",
+              url: site.url,
+              image: new URL("/profile.webp", site.url),
+              sameAs: [site.linkedin],
+              knowsAbout: [
+                "React",
+                "WordPress",
+                "Figma",
+                "JavaScript",
+                "Tailwind CSS",
+              ],
+            },
           }).replace(/</g, "\\u003c"),
         }}
       />
@@ -60,11 +72,10 @@ export default function Home() {
               <div className="copy">
                 <p className="status mono">
                   <span />
-                  Available for freelance
+                  Available for freelance work
                 </p>
                 <h1>
-                  Bhagirath
-                  <br />
+                  Bhagirath <br />
                   <span>Halder.</span>
                 </h1>
                 <p className="role">
@@ -72,8 +83,8 @@ export default function Home() {
                   <span>Frontend Developer</span>
                 </p>
                 <p className="lead">
-                  I turn Figma designs into fast, responsive websites with
-                  React, WordPress and clean, accessible code.
+                  I turn Figma designs into responsive WordPress websites, from
+                  custom themes to online shops.
                 </p>
                 <div className="actions">
                   <a className="primary" href="#projects">
@@ -84,7 +95,7 @@ export default function Home() {
                     href="/resume.pdf"
                     download="Bhagirath-Halder.pdf"
                   >
-                    <Download size={18} /> Resume
+                    <Download size={18} /> Download CV
                   </a>
                 </div>
               </div>
@@ -98,38 +109,13 @@ export default function Home() {
             </div>
           </div>
         </section>
-        <section className="wrap blockSection" id="projects">
-          <p className="index mono">{"//"} 01 — Projects</p>
-          <h2>
-            Selected work<span>.</span>
-          </h2>
-          {projects.map(({ name, tech, text, url }, i) => {
-            const Icon = icons[i];
-            return (
-              <article className="project" key={name}>
-                <Icon size={36} strokeWidth={1.3} aria-hidden="true" />
-                <div>
-                  <h3>{name}</h3>
-                  <p className="mono">{tech}</p>
-                </div>
-                <div>
-                  <p>{text}</p>
-                  {url && (
-                    <a className="external" href={url}>
-                      Visit site <ArrowUpRight size={16} />
-                    </a>
-                  )}
-                </div>
-              </article>
-            );
-          })}
-        </section>
+        <Projects />
         <section id="about" className="wrap blockSection about">
           <Image
             src="/profile.webp"
             width={650}
             height={650}
-            unoptimized
+            sizes="(max-width: 760px) 89vw, 32vw"
             alt="Bhagirath Halder"
           />
           <div>
@@ -138,26 +124,44 @@ export default function Home() {
               Behind the code<span>.</span>
             </h2>
             <p>
-              I’m Bhagirath, a frontend developer with 3+ years of experience. I
-              work with startups, agencies and businesses across the UK, the US
-              and beyond. I care as much about how a page feels on a phone as
-              how it looks in Figma.
+              I’m Bhagirath, a frontend developer with over three years of
+              experience. I work with startups, agencies and businesses in the
+              UK, the US and beyond. I care as much about how a website feels on
+              a phone as I do about how it looks in Figma.
             </p>
-            {experience.map(([date, company, job]) => (
+            {experience.map(([date, company, job, description]) => (
               <div className="job" key={company}>
                 <div>
                   <h3>{company}</h3>
                   <p>{job}</p>
+                  {description && <p className="job-detail">{description}</p>}
                 </div>
                 <span className="mono dates">{date}</span>
               </div>
             ))}
+            <section
+              id="skills"
+              className="mobile-skills"
+              aria-labelledby="skills-title"
+            >
+              <h2 id="skills-title">
+                Skills<span>.</span>
+              </h2>
+              <dl>
+                {skills.map(([label, tools]) => (
+                  <div key={label}>
+                    <dt className="mono">{label}</dt>
+                    <dd>{tools}</dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
           </div>
         </section>
         <section id="services" className="wrap blockSection">
           <p className="index mono">{"//"} 03 — Services</p>
           <h2>
-            What I do<span>.</span>
+            Web development services<span>.</span>
           </h2>
           {services.map(([service, detail]) => (
             <details name="services" key={service}>
@@ -165,7 +169,9 @@ export default function Home() {
                 {service}
                 <Plus aria-hidden="true" />
               </summary>
-              <p>{detail}</p>
+              <div className="accordion-panel">
+                <p>{detail}</p>
+              </div>
             </details>
           ))}
         </section>

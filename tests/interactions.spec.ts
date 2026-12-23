@@ -50,9 +50,14 @@ test.describe("touch navigation", () => {
   test.use({ hasTouch: true, viewport: { width: 390, height: 844 } });
   test("touch keeps native scrolling", async ({ page }) => {
     await page.goto("/");
-    await page.locator(".menu").tap();
     await page.locator("nav").getByText("Projects").tap();
     await expect(page.locator("#projects h2")).toBeInViewport();
+    await expect(page.locator("nav [aria-current]")).toHaveText("Projects");
+    await page.locator("nav").getByText("Skills").tap();
+    await expect(page.locator("#skills h2")).toBeInViewport();
+    await expect(page.locator("nav [aria-current]")).toHaveText("Skills");
+    await page.locator("nav").getByText("Home").tap();
+    await expect(page.locator("h1")).toBeInViewport();
     await expect(page.locator("html")).not.toHaveClass(/lenis/);
     await expect(page.locator(".reticle")).toBeHidden();
   });

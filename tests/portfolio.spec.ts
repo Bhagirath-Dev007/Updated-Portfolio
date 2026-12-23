@@ -50,23 +50,22 @@ for (const [width, height] of [
     if (width === 375)
       await expect(page.locator("html")).toHaveCSS("scroll-behavior", "auto");
     if (width < 761) {
-      await page.getByRole("button", { name: "Open menu" }).click();
-      await expect(page.locator("nav")).toBeVisible();
-      await page.keyboard.press("Escape");
-      await expect(page.locator("nav")).toBeHidden();
-      await expect(page.locator(".menu")).toBeFocused();
+      const dock = page.getByRole("navigation");
+      await expect(dock).toHaveCSS("position", "fixed");
+      await expect(dock.getByRole("link")).toHaveCount(5);
+      await expect(dock.locator("[aria-current]")).toHaveText("Home");
     }
     const download = page.waitForEvent("download");
-    await page.getByText("Resume", { exact: true }).click();
+    await page.getByRole("link", { name: "Download CV" }).click();
     expect((await download).suggestedFilename()).toContain("Bhagirath");
     await page.getByText("View projects").click();
     await expect(page.locator("#projects h2")).toBeInViewport();
-    await expect(page.locator("article")).toHaveCount(3);
+    await expect(page.locator("#projects article")).toHaveCount(4);
     await page.locator("#about").scrollIntoViewIfNeeded();
     await expect(page.locator("#about img")).toBeInViewport();
-    await page.locator("summary").first().focus();
+    await page.locator("#services summary").first().focus();
     await page.keyboard.press("Enter");
-    await expect(page.locator("details p").first()).toBeVisible();
+    await expect(page.locator("#services details p").first()).toBeVisible();
     await page.locator(".talk").click();
     await expect(page.locator(".email")).toBeInViewport();
     await expect(page.locator(".talk")).toHaveAttribute(
@@ -82,14 +81,13 @@ for (const [width, height] of [
   });
 }
 
-test("landscape menu stays usable and closes on desktop resize", async ({
+test("landscape tabs switch to desktop navigation on resize", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 640, height: 280 });
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
-  const menu = page.locator(".menu");
-  await menu.click();
+
   await expect(page.locator("nav")).toBeVisible();
   expect(
     await page
@@ -98,11 +96,9 @@ test("landscape menu stays usable and closes on desktop resize", async ({
   ).toBeTruthy();
   await page.locator("nav").getByText("Services").click();
   await expect(page.locator("#services h2")).toBeInViewport();
-  await menu.click();
   await page.setViewportSize({ width: 1024, height: 768 });
-  await expect(menu).toHaveAttribute("aria-expanded", "false");
-  await page.setViewportSize({ width: 390, height: 844 });
-  await expect(page.locator("nav")).toBeHidden();
+  await expect(page.locator("nav").getByText("Skills")).toBeHidden();
+  await expect(page.locator("nav")).not.toHaveCSS("position", "fixed");
 });
 
 test("previous portfolio URLs reach their sections", async ({ page }) => {
@@ -110,7 +106,9 @@ test("previous portfolio URLs reach their sections", async ({ page }) => {
   for (const id of ["projects", "about", "services", "contact"]) {
     await page.goto("/" + id);
     await expect(page).toHaveURL("/#" + id);
-    await expect(page.locator("#" + id + " h2")).toBeInViewport();
+    await expect(
+      page.locator("#" + id).getByRole("heading", { level: 2 }),
+    ).toBeInViewport();
   }
 });
 

@@ -94,7 +94,7 @@ export default function Scene() {
           src="/avatar.webp"
           width={1200}
           height={1200}
-          unoptimized
+          sizes="(max-width: 760px) min(100vw, 490px), (max-width: 1000px) 52vw, min(47vw, 817px)"
           preload
         />
       </motion.div>
